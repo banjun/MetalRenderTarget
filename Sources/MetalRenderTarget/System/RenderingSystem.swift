@@ -55,8 +55,12 @@ public struct RenderingSystemEncoderComponent: Component {
 
 public protocol RenderingSystemRenderer: AnyObject {
     func encode(entities: [Entity], encoder: any MTLRenderCommandEncoder, in: any MTLCommandBuffer, cameraProjections: [simd_float4x4], viewMatrices: [simd_float4x4])
+    /// Return a renderable intermediate texture to enable a post-processing pass, or nil to render directly.
+    func postProcessingRenderTexture(matching outputTexture: any MTLTexture) -> (any MTLTexture)?
+    /// Runs after the render encoder ends; the destination texture must support shader writes.
+    func encodePostProcessing(in commandBuffer: any MTLCommandBuffer, sourceTexture: any MTLTexture, destinationTexture: any MTLTexture)
 }
-extension RenderingSystemRenderer {
+public extension RenderingSystemRenderer {
     func encode(entities: [Entity], encoder: any MTLRenderCommandEncoder, in: any MTLCommandBuffer, cameraProjections: [simd_float4x4], viewMatrices: [simd_float4x4]) {
 //        var cameraProjections = cameraProjections
 //        var viewMatrices = viewMatrices
@@ -68,6 +72,9 @@ extension RenderingSystemRenderer {
 //            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: cameraProjections.count)
 //        }
     }
+    func postProcessingRenderTexture(matching outputTexture: any MTLTexture) -> (any MTLTexture)? { nil }
+
+    func encodePostProcessing(in commandBuffer: any MTLCommandBuffer, sourceTexture: any MTLTexture, destinationTexture: any MTLTexture) {}
 }
 
 public struct RenderingSystem: System {
@@ -82,8 +89,6 @@ public struct RenderingSystem: System {
             let renderer = c.renderer
             let cameraMatrices = e.components[CameraProjectionBillBoardComponent.self]!.cameraMatrices
             guard !cameraMatrices.isEmpty else { return }
-            let cameraProjections = cameraMatrices.map(\.projection)
-            let viewMatrices = cameraMatrices.map(\.transform.inverse)
             defer {e.components.set(c)}
 
             let device = MTLCreateSystemDefaultDevice()!
@@ -162,11 +167,14 @@ public struct RenderingSystem: System {
 
             c.rateMapDecodeTexture?.drawIfNeeded(in: commandBuffer)
 
+            let outputTexture = c.llTexture.replace(using: commandBuffer)
+            let postProcessingTexture = renderer.postProcessingRenderTexture(matching: outputTexture)
+
             let renderPassDescriptor = MTLRenderPassDescriptor()
             renderPassDescriptor.renderTargetArrayLength = cameraMatrices.count
             renderPassDescriptor.rasterizationRateMap = c.rateMap.underlyingMap
             if let colorAttachment = renderPassDescriptor.colorAttachments[0] {
-                colorAttachment.texture = c.llTexture.replace(using: commandBuffer)
+                colorAttachment.texture = postProcessingTexture ?? outputTexture
                 colorAttachment.clearColor = .init(red: 0, green: 0, blue: 0, alpha: 0)
                 colorAttachment.loadAction = .clear
                 colorAttachment.storeAction = .store
@@ -179,7 +187,6 @@ public struct RenderingSystem: System {
             }
 
             guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: renderPassDescriptor) else { return }
-            defer {encoder.endEncoding()}
 
             encoder.setRenderPipelineState(renderPipelineState)
             if let depthStencilState = c.depthStencilState {
@@ -190,7 +197,16 @@ public struct RenderingSystem: System {
             let entities = context.entities(matching: Self.rendererQuery, updatingSystemWhen: .rendering)
                 .filter(\.isEnabledInHierarchy)
                 .filter {$0.components[RenderingSystemEncoderComponent.self]!.renderers.map {ObjectIdentifier($0)}.contains(ObjectIdentifier(renderer))}
-            renderer.encode(entities: entities, encoder: encoder, in: commandBuffer, cameraProjections: cameraProjections, viewMatrices: viewMatrices)
+            renderer.encode(entities: entities, encoder: encoder, in: commandBuffer, cameraProjections: cameraMatrices.map(\.projection), viewMatrices: cameraMatrices.map(\.transform.inverse))
+            encoder.endEncoding()
+
+            if let postProcessingTexture {
+                renderer.encodePostProcessing(
+                    in: commandBuffer,
+                    sourceTexture: postProcessingTexture,
+                    destinationTexture: outputTexture
+                )
+            }
         }
     }
 }

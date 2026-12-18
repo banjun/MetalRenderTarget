@@ -20,7 +20,7 @@ public extension Entity {
         let rateMap = RateMap(logicalWidth: textureSize.x, height: textureSize.y, device: device, descriptor: rasterizationRateMapDescriptor)
         NSLog("%@", "physical size: \(rateMap.physical)")
 
-        let llTexture = try LowLevelTexture(descriptor: .init(textureType: .type2DArray, pixelFormat: .rgba16Float, width: rateMap.physical.width, height: rateMap.physical.height, depth: 1, arrayLength: 2, textureUsage: [.renderTarget, .shaderRead]))
+        let llTexture = try LowLevelTexture(descriptor: .init(textureType: .type2DArray, pixelFormat: .rgba16Float, width: rateMap.physical.width, height: rateMap.physical.height, depth: 1, arrayLength: 2, textureUsage: [.renderTarget, .shaderRead, .shaderWrite]))
         return renderingTarget(renderer: renderer, boardSize: boardSize, texture: llTexture, blending: blending, useDepth: useDepth, vertexFunction: vertexFunction, fragmentFunction: fragmentFunction, rateMap: rateMap, rgbGamma: rgbGamma, edgeFalloff: edgeFalloff)
     }
     static func renderingTarget(renderer: any RenderingSystemRenderer, boardSize: SIMD2<Float> = [1, 1], texture: LowLevelTexture, blending: RenderingTargetComponent.Blending = .over, useDepth: Bool = true, vertexFunction: any MTLFunction, fragmentFunction: any MTLFunction, rateMap: RateMap, rgbGamma: Float = 1, edgeFalloff: Float = 0) -> ModelEntity {
