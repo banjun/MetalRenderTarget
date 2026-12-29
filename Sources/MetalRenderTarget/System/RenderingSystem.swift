@@ -3,19 +3,19 @@ import Metal
 import QuartzCore
 
 public struct RenderingTargetComponent: Component {
-    public var renderer: any RenderingSystemRenderer
+    public var renderer: (any RenderingSystemRenderer)? // nil: renderer uses its own render thread
     /// [[vertex]] func
-    public var vertexFunction: any MTLFunction
+    public var vertexFunction: (any MTLFunction)?
     /// [[fragment]] func
-    public var fragmentFunction: any MTLFunction
+    public var fragmentFunction: (any MTLFunction)?
     /// output color texture, this should be feed by caller
     public var llTexture: LowLevelTexture
     /// set blend mode
     public var blending: Blending?
     public enum Blending { case over, preMultiplied
-        #if !targetEnvironment(simulator)
+#if !targetEnvironment(simulator)
         case preMultipliedFrontToBack
-        #endif
+#endif
     }
     public var rateMap: RateMap
     public var rateMapDecodeTexture: RateMapDecodeTexture?
@@ -30,7 +30,7 @@ public struct RenderingTargetComponent: Component {
     /// System automatically creates this state if needed
     public var depthStencilState: (any MTLDepthStencilState)?
 
-    public init(renderer: any RenderingSystemRenderer, vertexFunction: any MTLFunction, fragmentFunction: any MTLFunction, llTexture: LowLevelTexture, blending: Blending? = nil, rateMap: RateMap, rateMapDecodeTexture: RateMapDecodeTexture? = nil, depthPixelFormat: MTLPixelFormat? = nil, depthTexture: (any MTLTexture)? = nil, commandQueue: (any MTLCommandQueue)? = nil, renderPipelineState: (any MTLRenderPipelineState)? = nil, depthStencilState: (any MTLDepthStencilState)? = nil) {
+    public init(renderer: (any RenderingSystemRenderer)?, vertexFunction: (any MTLFunction)?, fragmentFunction: (any MTLFunction)?, llTexture: LowLevelTexture, blending: Blending? = nil, rateMap: RateMap, rateMapDecodeTexture: RateMapDecodeTexture? = nil, depthPixelFormat: MTLPixelFormat? = nil, depthTexture: (any MTLTexture)? = nil, commandQueue: (any MTLCommandQueue)? = nil, renderPipelineState: (any MTLRenderPipelineState)? = nil, depthStencilState: (any MTLDepthStencilState)? = nil) {
         self.renderer = renderer
         self.vertexFunction = vertexFunction
         self.fragmentFunction = fragmentFunction
@@ -58,15 +58,15 @@ public protocol RenderingSystemRenderer: AnyObject {
 }
 extension RenderingSystemRenderer {
     func encode(entities: [Entity], encoder: any MTLRenderCommandEncoder, in: any MTLCommandBuffer, cameraProjections: [simd_float4x4], viewMatrices: [simd_float4x4]) {
-//        var cameraProjections = cameraProjections
-//        var viewMatrices = viewMatrices
-//        encoder.setVertexBytes(&cameraProjections, length: MemoryLayout<simd_float4x4>.stride * cameraProjections.count, index: 0)
-//        encoder.setVertexBytes(&viewMatrices, length: MemoryLayout<simd_float4x4>.stride * cameraProjections.count, index: 1)
-//        entities.forEach { entity in            
-//            var worldFromModel = entity.transformMatrix(relativeTo: nil)
-//            encoder.setVertexBytes(&worldFromModel, length: MemoryLayout<simd_float4x4>.stride, index: 2)
-//            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: cameraProjections.count)
-//        }
+        //        var cameraProjections = cameraProjections
+        //        var viewMatrices = viewMatrices
+        //        encoder.setVertexBytes(&cameraProjections, length: MemoryLayout<simd_float4x4>.stride * cameraProjections.count, index: 0)
+        //        encoder.setVertexBytes(&viewMatrices, length: MemoryLayout<simd_float4x4>.stride * cameraProjections.count, index: 1)
+        //        entities.forEach { entity in
+        //            var worldFromModel = entity.transformMatrix(relativeTo: nil)
+        //            encoder.setVertexBytes(&worldFromModel, length: MemoryLayout<simd_float4x4>.stride, index: 2)
+        //            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: cameraProjections.count)
+        //        }
     }
 }
 
@@ -77,9 +77,13 @@ public struct RenderingSystem: System {
 
     public init(scene: Scene) {}
     public func update(context: SceneUpdateContext) {
+        let signpostName: StaticString = "RenderingSystem.update"
+        let signpost = signposter.beginInterval(signpostName)
+        defer { signposter.endInterval(signpostName, signpost) }
+
         context.entities(matching: Self.query, updatingSystemWhen: .rendering).forEach { e in
             var c = e.components[RenderingTargetComponent.self]!
-            let renderer = c.renderer
+            guard let renderer = c.renderer else { return } // renderer uses its own render thread
             let cameraMatrices = e.components[CameraProjectionBillBoardComponent.self]!.cameraMatrices
             guard !cameraMatrices.isEmpty else { return }
             let cameraProjections = cameraMatrices.map(\.projection)
@@ -93,46 +97,9 @@ public struct RenderingSystem: System {
                 return
             }
             guard let renderPipelineState = c.renderPipelineState else {
-                let d = MTLRenderPipelineDescriptor()
-                d.inputPrimitiveTopology = .triangle
-                d.vertexFunction = c.vertexFunction
-                d.fragmentFunction = c.fragmentFunction
-                d.colorAttachments[0].pixelFormat = c.llTexture.descriptor.pixelFormat
-                switch c.blending {
-                case .over:
-                    d.colorAttachments[0].isBlendingEnabled = true
-                    d.colorAttachments[0].rgbBlendOperation = .add
-                    d.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
-                    d.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
-                    d.colorAttachments[0].alphaBlendOperation = .add
-                    d.colorAttachments[0].sourceAlphaBlendFactor = .one
-                    d.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
-                case .preMultiplied:
-                    d.colorAttachments[0].isBlendingEnabled = true
-                    d.colorAttachments[0].rgbBlendOperation = .add
-                    d.colorAttachments[0].sourceRGBBlendFactor = .one
-                    d.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
-                    d.colorAttachments[0].alphaBlendOperation = .add
-                    d.colorAttachments[0].sourceAlphaBlendFactor = .one
-                    d.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
-#if !targetEnvironment(simulator)
-                case .preMultipliedFrontToBack:
-                    // Simulator: Error Domain=CompilerError Code=2 "reading from a rendertarget is not supported
-                    // related to the [[color(0)]] arg at the fragment shader
-                    d.colorAttachments[0].isBlendingEnabled = true
-                    d.colorAttachments[0].rgbBlendOperation = .add
-                    d.colorAttachments[0].sourceRGBBlendFactor = .oneMinusDestinationAlpha
-                    d.colorAttachments[0].destinationRGBBlendFactor = .one
-                    d.colorAttachments[0].alphaBlendOperation = .add
-                    d.colorAttachments[0].sourceAlphaBlendFactor = .oneMinusDestinationAlpha
-                    d.colorAttachments[0].destinationAlphaBlendFactor = .one
-#endif
-                case .none: break
+                if let vertex = c.vertexFunction, let fragment = c.fragmentFunction, let blending = c.blending {
+                    c.renderPipelineState = try! device.makeRenderPipelineState(vertexFunction: vertex, fragmentFunction: fragment, pixelFormat: c.llTexture.descriptor.pixelFormat, blending: blending, depthPixelFormat: c.depthPixelFormat)
                 }
-                // -
-                d.depthAttachmentPixelFormat = c.depthPixelFormat ?? .invalid
-                // d.maxVertexAmplificationCount = device.supportsVertexAmplificationCount(2) ? 2 : 1
-                c.renderPipelineState = try! device.makeRenderPipelineState(descriptor: d)
                 return
             }
             if let depthPixelFormat = c.depthPixelFormat, depthPixelFormat != .invalid {

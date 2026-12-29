@@ -22,11 +22,15 @@ public struct CameraToBillboardFrustumVisualizationSystem: System {
     public static var dependencies: [SystemDependency] {[.after(WorldTrackingSystem.self), .after(StereoPropertiesSystem.self)]}
     public init(scene: Scene) {}
     public func update(context: SceneUpdateContext) {
-        let originFromDeviceTransform = context.entities(matching: Self.deviceAnchorQuery, updatingSystemWhen: .rendering).lazy.compactMap({$0.components[DeviceAnchorComponent.self]!.originFromDeviceTransform}).first
+        let signpostName: StaticString = "CameraToBillboardFrustumVisualizationSystem.update"
+        let signpost = signposter.beginInterval(signpostName)
+        defer { signposter.endInterval(signpostName, signpost) }
+
+        let originFromDeviceTransform = (context.entities(matching: Self.deviceAnchorQuery, updatingSystemWhen: .rendering).lazy.compactMap {$0.components[DeviceAnchorComponent.self]!.originFromDeviceTransform}.first {_ in true})
 #if os(visionOS)
-        let deviceViewpointTransforms = context.entities(matching: Self.deviceViewpointQuery, updatingSystemWhen: .rendering).lazy.compactMap({$0.components[DeviceViewpointComponent.self].flatMap(\.deviceViewpointTransforms)}).first ?? [.init(diagonal: .one)]
+        let deviceViewpointTransforms = (context.entities(matching: Self.deviceViewpointQuery, updatingSystemWhen: .rendering).lazy.compactMap {$0.components[DeviceViewpointComponent.self].flatMap(\.deviceViewpointTransforms)}.first {_ in true}) ?? [matrix_identity_float4x4]
 #else
-        let deviceViewpointTransforms: [simd_float4x4] = [.init(diagonal: .one)]
+        let deviceViewpointTransforms: [simd_float4x4] = [matrix_identity_float4x4]
 #endif
 
         context.entities(matching: Self.query, updatingSystemWhen: .rendering).forEach { e in

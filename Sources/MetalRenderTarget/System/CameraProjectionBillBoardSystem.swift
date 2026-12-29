@@ -7,7 +7,7 @@ public struct CameraProjectionBillBoardComponent: Component {
     public var rt: SIMD3<Float>
     public var zNear: Float
     public var zFar: Float
-    // output
+    // output, TODO: remove this property, and zNear/zFar, make independent from camera
     public var cameraMatrices: [(transform: simd_float4x4, projection: simd_float4x4)] = []
 
     public init(lt: SIMD3<Float>, lb: SIMD3<Float>, rb: SIMD3<Float>, rt: SIMD3<Float>, zNear: Float = 0.097, zFar: Float = .infinity, cameraMatrices: [(transform: simd_float4x4, projection: simd_float4x4)] = []) {
@@ -29,9 +29,13 @@ public struct CameraProjectionBillBoardSystem: System {
 
     public init(scene: Scene) {}
     public func update(context: SceneUpdateContext) {
-        guard let originFromDeviceTransform = context.entities(matching: Self.deviceAnchorQuery, updatingSystemWhen: .rendering).lazy.compactMap({$0.components[DeviceAnchorComponent.self]!.originFromDeviceTransform}).first else { return }
+        let signpostName: StaticString = "CameraProjectionBillBoardSystem.update"
+        let signpost = signposter.beginInterval(signpostName)
+        defer { signposter.endInterval(signpostName, signpost) }
+
+        guard let originFromDeviceTransform = (context.entities(matching: Self.deviceAnchorQuery, updatingSystemWhen: .rendering).lazy.compactMap {$0.components[DeviceAnchorComponent.self]!.originFromDeviceTransform}.first {_ in true}) else { return }
 #if os(visionOS)
-        let deviceViewpointTransforms = context.entities(matching: Self.deviceViewpointQuery, updatingSystemWhen: .rendering).lazy.compactMap({$0.components[DeviceViewpointComponent.self].flatMap(\.deviceViewpointTransforms)}).first ?? [.init(diagonal: .one)]
+        let deviceViewpointTransforms = (context.entities(matching: Self.deviceViewpointQuery, updatingSystemWhen: .rendering).lazy.compactMap {$0.components[DeviceViewpointComponent.self].flatMap(\.deviceViewpointTransforms)}.first {_ in true}) ?? [.init(diagonal: .one)]
 #else
         let deviceViewpointTransforms: [simd_float4x4] = [.init(diagonal: .one)]
 #endif
@@ -83,3 +87,7 @@ public struct CameraProjectionBillBoardSystem: System {
         }
     }
 }
+
+
+
+
