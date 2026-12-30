@@ -19,6 +19,9 @@ struct DemoImmersiveView: View {
             )
             content.add(helperRoot)
 
+            let camera = Entity.deviceAnchorFollowingEntity()
+            content.add(camera)
+
             do {
                 let renderTarget = try Entity.renderingTarget(
                     renderer: renderer,
@@ -34,7 +37,8 @@ struct DemoImmersiveView: View {
                         vertical: [1, 0.85, 0.7, 0.85, 1]
                     ),
                     rgbGamma: 1,
-                    edgeFalloff: 0.02
+                    edgeFalloff: 0.02,
+                    camera: camera,
                 )
                 renderTarget.position = .zero
                 renderTarget.isEnabled = model.currentStep.showsMetalContent
