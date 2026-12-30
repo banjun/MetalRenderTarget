@@ -11,6 +11,9 @@ Metal rendered billboard co-exist with RealityKit scene, without using Composito
 
 ## Video & More Context
 
+Walkthrough demo video (the app is also in the repo)
+https://www.youtube.com/watch?v=x3vg4sg68-Q
+
 Simple triangle shader in the Example folder:
 
 https://github.com/user-attachments/assets/b47f7be0-f20c-40c8-a25a-bf7f280e9961

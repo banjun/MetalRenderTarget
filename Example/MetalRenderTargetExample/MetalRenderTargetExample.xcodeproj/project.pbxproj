@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		EA08C8EA306419A400ACCF24 /* MetalRenderTarget in Frameworks */ = {isa = PBXBuildFile; productRef = EA08C8E9306419A400ACCF24 /* MetalRenderTarget */; };
+		EA4CCC7130D55F410031B7DB /* MetalRenderTarget in Frameworks */ = {isa = PBXBuildFile; productRef = EA4CCC7030D55F410031B7DB /* MetalRenderTarget */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -23,6 +24,7 @@
 /* Begin PBXFileReference section */
 		EA08C8A73064192400ACCF24 /* MetalRenderTargetExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MetalRenderTargetExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EA08C8BE3064192C00ACCF24 /* MetalRenderTargetExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MetalRenderTargetExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA4CCC6330D55F400031B7DB /* MetalRenderTargetDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MetalRenderTargetDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -32,6 +34,13 @@
 				Info.plist,
 			);
 			target = EA08C8A63064192400ACCF24 /* MetalRenderTargetExample */;
+		};
+		EA4CCC6F30D55F860031B7DB /* Exceptions for "MetalRenderTargetDemo" folder in "MetalRenderTargetDemo" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = EA4CCC6230D55F400031B7DB /* MetalRenderTargetDemo */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -49,6 +58,14 @@
 			path = MetalRenderTargetExampleTests;
 			sourceTree = "<group>";
 		};
+		EA4CCC6430D55F400031B7DB /* MetalRenderTargetDemo */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EA4CCC6F30D55F860031B7DB /* Exceptions for "MetalRenderTargetDemo" folder in "MetalRenderTargetDemo" target */,
+			);
+			path = MetalRenderTargetDemo;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -63,6 +80,12 @@
 			files = (
 			);
 		};
+		EA4CCC6030D55F400031B7DB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				EA4CCC7130D55F410031B7DB /* MetalRenderTarget in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -71,6 +94,7 @@
 			children = (
 				EA08C8A93064192400ACCF24 /* MetalRenderTargetExample */,
 				EA08C8C13064192C00ACCF24 /* MetalRenderTargetExampleTests */,
+				EA4CCC6430D55F400031B7DB /* MetalRenderTargetDemo */,
 				EA08C8A83064192400ACCF24 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -80,6 +104,7 @@
 			children = (
 				EA08C8A73064192400ACCF24 /* MetalRenderTargetExample.app */,
 				EA08C8BE3064192C00ACCF24 /* MetalRenderTargetExampleTests.xctest */,
+				EA4CCC6330D55F400031B7DB /* MetalRenderTargetDemo.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -129,6 +154,27 @@
 			productReference = EA08C8BE3064192C00ACCF24 /* MetalRenderTargetExampleTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		EA4CCC6230D55F400031B7DB /* MetalRenderTargetDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EA4CCC6D30D55F410031B7DB /* Build configuration list for PBXNativeTarget "MetalRenderTargetDemo" */;
+			buildPhases = (
+				EA4CCC5F30D55F400031B7DB /* Sources */,
+				EA4CCC6030D55F400031B7DB /* Frameworks */,
+				EA4CCC6130D55F400031B7DB /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				EA4CCC6430D55F400031B7DB /* MetalRenderTargetDemo */,
+			);
+			name = MetalRenderTargetDemo;
+			packageProductDependencies = (
+				EA4CCC7030D55F410031B7DB /* MetalRenderTarget */,
+			);
+			productName = MetalRenderTargetDemo;
+			productReference = EA4CCC6330D55F400031B7DB /* MetalRenderTargetDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -136,7 +182,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2700;
+				LastSwiftUpdateCheck = 2730;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					EA08C8A63064192400ACCF24 = {
@@ -145,6 +191,9 @@
 					EA08C8BD3064192C00ACCF24 = {
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = EA08C8A63064192400ACCF24;
+					};
+					EA4CCC6230D55F400031B7DB = {
+						CreatedOnToolsVersion = 27.3;
 					};
 				};
 			};
@@ -167,6 +216,7 @@
 			targets = (
 				EA08C8A63064192400ACCF24 /* MetalRenderTargetExample */,
 				EA08C8BD3064192C00ACCF24 /* MetalRenderTargetExampleTests */,
+				EA4CCC6230D55F400031B7DB /* MetalRenderTargetDemo */,
 			);
 		};
 /* End PBXProject section */
@@ -182,6 +232,11 @@
 			files = (
 			);
 		};
+		EA4CCC6130D55F400031B7DB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -191,6 +246,11 @@
 			);
 		};
 		EA08C8BA3064192C00ACCF24 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		EA4CCC5F30D55F400031B7DB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
 			);
@@ -229,14 +289,14 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SUPPORTED_PLATFORMS = "macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 7;
+				TARGETED_DEVICE_FAMILY = "1,7";
 			};
 			name = Debug;
 		};
@@ -259,14 +319,14 @@
 				PRODUCT_BUNDLE_IDENTIFIER = jp.banjun.MetalRenderTargetExample;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SUPPORTED_PLATFORMS = "macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 7;
+				TARGETED_DEVICE_FAMILY = "1,7";
 			};
 			name = Release;
 		};
@@ -437,6 +497,96 @@
 			};
 			name = Release;
 		};
+		EA4CCC6B30D55F410031B7DB /* Debug configuration for PBXNativeTarget "MetalRenderTargetDemo" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MetalRenderTargetDemo/Info.plist;
+				INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive = NO;
+				"INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive[sdk=macosx*]" = NO;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 27.3;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jp.banjun.MetalRenderTargetDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,7";
+				XROS_DEPLOYMENT_TARGET = 27.3;
+			};
+			name = Debug;
+		};
+		EA4CCC6C30D55F410031B7DB /* Release configuration for PBXNativeTarget "MetalRenderTargetDemo" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MetalRenderTargetDemo/Info.plist;
+				INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive = NO;
+				"INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive[sdk=macosx*]" = NO;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 27.3;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jp.banjun.MetalRenderTargetDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,7";
+				XROS_DEPLOYMENT_TARGET = 27.3;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -464,6 +614,14 @@
 			);
 			defaultConfigurationName = Release;
 		};
+		EA4CCC6D30D55F410031B7DB /* Build configuration list for PBXNativeTarget "MetalRenderTargetDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EA4CCC6B30D55F410031B7DB /* Debug configuration for PBXNativeTarget "MetalRenderTargetDemo" */,
+				EA4CCC6C30D55F410031B7DB /* Release configuration for PBXNativeTarget "MetalRenderTargetDemo" */,
+			);
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -475,6 +633,10 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		EA08C8E9306419A400ACCF24 /* MetalRenderTarget */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MetalRenderTarget;
+		};
+		EA4CCC7030D55F410031B7DB /* MetalRenderTarget */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MetalRenderTarget;
 		};
