@@ -18,7 +18,9 @@ public struct DeviceAnchorFollowingSystem: System {
         defer { signposter.endInterval(signpostName, signpost) }
 
         guard let originFromDeviceTransform = (context.entities(matching: Self.deviceAnchorQuery, updatingSystemWhen: .rendering)
-            .lazy.compactMap { $0.components[DeviceAnchorComponent.self]!.originFromDeviceTransform}.first {_ in true}) else { return }
+            .lazy
+            .map {$0.components[DeviceAnchorComponent.self]!}
+            .compactMap {$0.originFromDeviceTransformPredicted ?? $0.originFromDeviceTransform}.first {_ in true}) else { return }
         let t = Transform(matrix: originFromDeviceTransform)
         context.entities(matching: Self.query, updatingSystemWhen: .rendering).forEach { e in
             e.transform = t

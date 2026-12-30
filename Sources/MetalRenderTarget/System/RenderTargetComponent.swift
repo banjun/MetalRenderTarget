@@ -84,14 +84,27 @@ public extension RenderTargetComponent {
     @MainActor func projection(originFromCamera: float4x4, cameraFromView: float4x4, rcc: RenderCameraComponent, billboard: Entity) -> float4x4? {
         guard let bc = billboard.components[CameraProjectionBillBoardComponent.self] else { return nil }
         // camera has target billboard. project to the billboard
-        let lt = billboard.convert(transform: Transform(translation: bc.lt), to: nil).translation
-        let lb = billboard.convert(transform: Transform(translation: bc.lb), to: nil).translation
-        let rb = billboard.convert(transform: Transform(translation: bc.rb), to: nil).translation
+        let originFromBillboard = {
+            if let originFromDeviceTransformPredicted = billboard.components[CameraOrientationAlignedBillboardComponent.self]?.originFromDeviceTransformPredicted {
+                // with predicted device anchor, actual billboard transform is the latest, and predicted value is a future value than the latest.
+                // calculate predicted billboard transform to convert corner positions
+                let r = simd_quatf(originFromDeviceTransformPredicted)
+                let originFromParent = billboard.parent?.convert(transform: .identity, to: nil) ?? .identity
+                var parentFromBillboard = billboard.transform
+                parentFromBillboard.rotation = originFromParent.rotation.inverse * r
+                return originFromParent.matrix * parentFromBillboard.matrix
+            } else {
+                return billboard.transformMatrix(relativeTo: nil)
+            }
+        }()
+
+        let lt = (originFromBillboard * SIMD4(bc.lt, 1)).xyz
+        let lb = (originFromBillboard * SIMD4(bc.lb, 1)).xyz
+        let rb = (originFromBillboard * SIMD4(bc.rb, 1)).xyz
         let zNear = bc.zNear
         let zFar = bc.zFar
-//        let cameraFromOrigin = originFromCamera.inverse// camera.transformMatrix(relativeTo: nil).inverse
         let originFromView = originFromCamera * cameraFromView
-        let viewpoint = SIMD3(originFromView.columns.3.x, originFromView.columns.3.y, originFromView.columns.3.z)
+        let viewpoint = originFromView.columns.3.xyz
         let cameraToLB = lb - viewpoint
         let cameraToRB = rb - viewpoint
         let cameraToLT = lt - viewpoint
