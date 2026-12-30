@@ -46,6 +46,10 @@ public struct StereoPropertiesSystem: System {
     public init(scene: Scene) {}
     public func update(context: SceneUpdateContext) {
 #if os(visionOS)
+        let signpostName: StaticString = "StereoPropertiesSystem.update"
+        let signpost = signposter.beginInterval(signpostName)
+        defer { signposter.endInterval(signpostName, signpost) }
+
         guard StereoPropertiesProvider.isSupported else { return }
         // choose first enabled one
         guard let stereoPropertiesProviderEntity = (context.entities(matching: Self.stereoPropertiesProviderQuery, updatingSystemWhen: .rendering).first {$0.isEnabledInHierarchy}) else { return }

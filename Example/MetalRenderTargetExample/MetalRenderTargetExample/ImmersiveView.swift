@@ -7,8 +7,12 @@ struct ImmersiveView: View {
     @State private var renderer = Renderer()
     var body: some View {
         RealityView { content in
+            // in visionOS, camera entity should follow device anchor, and have up-to 2 viewpoints (stereo)
+            let camera = Entity.deviceAnchorFollowingEntity()
+            content.add(camera)
+
             // place render target billboard, showing renderer result
-            let renderTarget = try! Entity.renderingTarget(renderer: renderer, vertexFunction: renderer.vertexFunction, fragmentFunction: renderer.fragmentFunction)
+            let renderTarget = try! Entity.renderingTarget(renderer: renderer, vertexFunction: renderer.vertexFunction, fragmentFunction: renderer.fragmentFunction, camera: camera)
             renderTarget.position = [0, 1, -1]
             content.add(renderTarget)
             // activate rendering system
@@ -36,10 +40,8 @@ struct ImmersiveView: View {
             }
             #else
             // in macOS, one camera entity should be added to get from WorldTrackingSystem
-            let camera = Entity()
             camera.components.set(PerspectiveCameraComponent())
             // camera.position = [0, 1.5, 0]
-            content.add(camera)
             content.cameraTarget = renderTarget
             #endif
         }
